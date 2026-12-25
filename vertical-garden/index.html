@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The Vertical Garden Estate</title>
+<meta name="description" content="A scroll-driven ride through a concept for an eleven-storey garden tower.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%2317332f' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23d2e4ba' d='M4 3h8v2H4zm-1 4h8v2H3zm2 4h8v2H5z'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Playfair Display";font-weight:400 900;font-display:swap;src:url(media/playfair.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-weight:100 900;font-display:swap;src:url(media/montserrat.woff2) format("woff2")}
+:root{
+  --deep:#0d2826; --ink:#17332f; --leaf:#d2e4ba; --paper:#eef2ea; --bronze:#8a5a35;
+  --u:min(calc(100vw / 1440), calc(100vh / 900));
+  --serif:"Playfair Display", Georgia, serif;
+  --sans:"Montserrat", system-ui, sans-serif;
+  --out:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+html,body{background:var(--deep);color:#fff}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:0;overflow:hidden;background:var(--deep)}
+.layer{position:absolute;inset:0;overflow:hidden;opacity:0;will-change:transform,opacity}
+.layer img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;max-width:none;will-change:transform}
+/* the floor slab that passes between two levels */
+#slab{position:absolute;left:0;right:0;top:0;height:15vh;visibility:hidden;will-change:transform;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#2a1a10 0,#6d4629 6%,#3b2415 13%,#cbbd9f 13.5%,#e0d4b9 45%,#c4b595 84%,#3b2415 84.5%,#24160d 100%);box-shadow:0 0 60px rgba(0,0,0,.55)}
+#slabT{font-size:max(12px,calc(13 * var(--u)));letter-spacing:.2em;font-weight:600;text-transform:uppercase;color:#33241a}
+#shade,#shade2{position:absolute;inset:0;pointer-events:none}
+#shade{background:linear-gradient(180deg, rgba(8,28,27,.78) 0%, rgba(8,28,27,.5) 11%, rgba(8,28,27,0) 27%, rgba(8,28,27,0) 78%, rgba(8,28,27,.4) 100%)}
+#shade2{opacity:0;background:
+  linear-gradient(0deg, rgba(8,24,22,.86) 0%, rgba(8,24,22,.6) 18%, rgba(8,24,22,0) 44%),
+  linear-gradient(270deg, rgba(8,24,22,.55) 0%, rgba(8,24,22,0) 16%)}
+#scroller{height:1560vh}
+
+/* ---------- ui ---------- */
+#ui{position:fixed;inset:0;pointer-events:none;z-index:5}
+#ui a,#ui button{pointer-events:auto}
+#ui [inert] a,#ui [inert] button{pointer-events:none}
+.ld{opacity:0}
+.ready .ld{opacity:1}
+.util{position:absolute;top:calc(12 * var(--u));left:calc(64 * var(--u));right:calc(56 * var(--u));display:flex;justify-content:space-between;font-size:max(12px,calc(11 * var(--u)));letter-spacing:.04em;font-weight:500}
+.main{position:absolute;top:calc(36 * var(--u));left:calc(64 * var(--u));right:calc(56 * var(--u));height:calc(56 * var(--u));display:flex;align-items:center}
+.brand{font-family:var(--serif);font-size:calc(36 * var(--u));line-height:1;white-space:nowrap}
+.links{position:absolute;left:calc(500 * var(--u));display:flex;gap:calc(38 * var(--u));font-size:calc(16 * var(--u));font-weight:500}
+.links a{position:relative;padding:calc(8 * var(--u)) 0}
+.links a::after{content:"";position:absolute;left:0;right:0;bottom:calc(2 * var(--u));height:calc(2 * var(--u));background:var(--leaf);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--out)}
+.links a.on::after,.links a:hover::after{transform:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:calc(48 * var(--u));padding:0 calc(28 * var(--u));font-size:max(12px,calc(14 * var(--u)));letter-spacing:.06em;font-weight:600;white-space:nowrap;transition:background .25s,color .25s}
+.solid{background:var(--leaf);color:var(--ink)}
+.solid:hover{background:#fff}
+.ghost{border:1.5px solid rgba(255,255,255,.85)}
+.ghost:hover{background:#fff;color:var(--ink)}
+.main .btn{position:absolute;right:0;top:calc(4 * var(--u))}
+.burger{display:none}
+#menu{display:none}
+
+.hero,.fin{position:absolute;left:calc(62 * var(--u));top:calc(136 * var(--u))}
+.eyebrow{font-family:var(--serif);font-size:calc(27 * var(--u));line-height:1.1}
+.h1{font-family:var(--serif);font-weight:400;font-size:calc(88 * var(--u));line-height:1;letter-spacing:.005em;margin-top:calc(8 * var(--u));text-transform:uppercase}
+.hero .h1{font-size:calc(64 * var(--u))}
+.hero .btn{margin-top:calc(26 * var(--u))}
+.hero,.fin{text-shadow:0 1px calc(24 * var(--u)) rgba(8,28,27,.45)}
+.hero .btn,.fin .btn{text-shadow:none}
+
+/* section rail: every tick sits at the real height of its floor */
+.rail{position:absolute;right:calc(92 * var(--u));top:calc(178 * var(--u));height:calc(520 * var(--u));width:0}
+.rail{transition:opacity .4s}
+.ready .rail.off{opacity:0}
+#shade3{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg, rgba(6,24,24,.85) 0%, rgba(6,24,24,.6) 34%, rgba(6,24,24,0) 56%)}
+.rail .line{position:absolute;left:-.75px;top:0;bottom:0;width:1.5px;background:rgba(255,255,255,.7)}
+.rail i{position:absolute;left:calc(-5 * var(--u));width:calc(10 * var(--u));height:1.5px;margin-bottom:-.75px;background:rgba(255,255,255,.7)}
+.rail button{white-space:nowrap;position:absolute;left:calc(4 * var(--u));width:calc(62 * var(--u));height:calc(32 * var(--u));transform:translateY(50%);text-align:left;padding-left:calc(14 * var(--u));font-size:max(12px,calc(14 * var(--u)));font-weight:600;opacity:.75;transition:opacity .3s;text-shadow:0 1px calc(8 * var(--u)) rgba(0,0,0,.7)}
+.rail button:hover,.rail button[aria-current]{opacity:1}
+.rail button[aria-current]{color:var(--leaf)}
+#dot{position:absolute;left:0;width:calc(16 * var(--u));height:calc(16 * var(--u));border-radius:50%;background:var(--leaf);transform:translate(-50%,50%);box-shadow:0 0 0 calc(4 * var(--u)) rgba(210,228,186,.35)}
+#alt{position:absolute;right:calc(20 * var(--u));top:50%;transform:translateY(-50%);font-size:max(13px,calc(18 * var(--u)));font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 1px calc(8 * var(--u)) rgba(0,0,0,.7)}
+
+/* level + caption */
+.foot{position:absolute;left:calc(64 * var(--u));bottom:calc(44 * var(--u));width:min(calc(620 * var(--u)),60vw)}
+.counter{display:flex;align-items:flex-start;gap:calc(12 * var(--u));height:calc(52 * var(--u));overflow:hidden;font-size:calc(42 * var(--u));line-height:calc(52 * var(--u));font-weight:300;opacity:0;transform:translateY(calc(14 * var(--u)));transition:opacity .45s,transform .55s var(--out)}
+.counter.show,.cap.show{opacity:1;transform:none}
+.num{position:relative;width:calc(70 * var(--u));height:calc(52 * var(--u));overflow:hidden;font-weight:500;font-variant-numeric:tabular-nums}
+.num span{position:absolute;left:0;top:0;transition:transform .28s var(--out),opacity .28s}
+.cap{margin-top:calc(6 * var(--u));opacity:0;transform:translateY(calc(12 * var(--u)));transition:opacity .35s,transform .5s var(--out)}
+.cap h2{font-family:var(--serif);font-weight:400;font-size:calc(38 * var(--u));line-height:1.1}
+.cap p{text-wrap:pretty;font-size:max(14px,calc(16 * var(--u)));line-height:1.55;margin-top:calc(8 * var(--u));max-width:54ch}
+
+/* scene tags */
+.tag{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);opacity:0;transition:opacity .4s}
+.tag span{background:rgba(10,34,32,.78);padding:calc(7 * var(--u)) calc(12 * var(--u));font-size:max(12px,calc(13 * var(--u)));font-weight:600;white-space:nowrap;transform:translateY(calc(8 * var(--u))) scale(.94);transition:transform .5s var(--out)}
+.tag i{width:1px;height:0;background:rgba(255,255,255,.85);transition:height .45s var(--out) .1s}
+.tag b{width:calc(7 * var(--u));height:calc(7 * var(--u));border-radius:50%;background:#fff;transform:scale(0);transition:transform .35s .3s}
+.tag.show{opacity:1}
+.tag.show span{transform:none}
+.tag.show i{height:calc(40 * var(--u))}
+.tag.show b{transform:none}
+
+/* finale */
+.fin{top:calc(150 * var(--u))}
+.fin p{font-size:max(14px,calc(17 * var(--u)));margin-top:calc(18 * var(--u));max-width:34em;width:calc(560 * var(--u));line-height:1.55}
+.fin .cta{display:flex;gap:calc(12 * var(--u));margin-top:calc(28 * var(--u))}
+.fin .note{font-size:max(12px,calc(13 * var(--u)));color:rgba(255,255,255,.88)}
+.fx{opacity:0;filter:blur(10px);transform:translateY(calc(26 * var(--u)));transition:opacity .7s var(--out),filter .7s var(--out),transform .7s var(--out)}
+.fin-on .fx{opacity:1;filter:none;transform:none}
+.fx:nth-child(2){transition-delay:.08s}.fx:nth-child(3){transition-delay:.16s}.fx:nth-child(4){transition-delay:.24s}.fx:nth-child(5){transition-delay:.32s}
+
+/* ---------- floor plans ---------- */
+#plans{margin:auto;width:min(1180px,94vw);height:min(760px,90vh);border:0;background:var(--paper);color:var(--ink);overflow:hidden}
+#plans[open]{display:flex;flex-direction:column}
+#plans::backdrop{background:rgba(6,20,19,.72)}
+#plans :focus-visible{outline-color:var(--ink);outline-offset:2px}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:18px 28px 12px}
+.ph h2{font-family:var(--serif);font-weight:400;font-size:30px}
+#plansX{width:44px;height:44px;margin-right:-10px;display:grid;place-items:center}
+#plansX svg{width:20px;stroke:currentColor;stroke-width:1.8}
+.tabs{display:flex;gap:4px;padding:0 24px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #c9d3c6;flex:none}
+.lv{min-width:52px;height:44px;padding:0 14px;font-size:15px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;opacity:.72}
+.lv[aria-selected=true]{border-color:var(--bronze);opacity:1}
+.sheet{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:32px;padding:22px 28px 24px}
+.sheet[hidden]{display:none}
+.draw{min-height:0;display:flex;flex-direction:column}
+.draw svg{flex:1;min-height:0;width:100%}
+.draw small{font-size:12.5px;text-align:center;padding-top:8px}
+.side{overflow-y:auto;min-height:0;padding-right:6px}
+.side h3{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15}
+.side>p{font-size:15px;line-height:1.5;margin:6px 0 14px}
+.side ol{list-style:none}
+.side li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:baseline;padding:8px 6px;font-size:14.5px;border-top:1px solid #d5ddd2}
+.side li b{font-weight:600}.side li em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.8}
+.side li.hot{background:#dfe8da}
+.r{stroke:#17332f;stroke-width:.45}
+.r.w,.k.w{fill:#cfe0e8;background:#cfe0e8}.r.s,.k.s{fill:#e8d8b9;background:#e8d8b9}.r.g,.k.g{fill:#c6dcb6;background:#c6dcb6}.r.h,.k.h{fill:#ded0ea;background:#ded0ea}
+.r.c{fill:#e2e6e0}.r.p{fill:#86aede}.r.x{fill:#dfe3dc}
+.draw text{font-family:var(--sans);font-weight:600;font-size:5.6px;fill:#17332f;text-anchor:middle;pointer-events:none}
+.draw text.t{font-size:3.6px}
+.draw g.hot .r{stroke-width:1.3}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:14px}
+.key span{display:flex;align-items:center;gap:6px}.k{width:14px;height:14px;border:1px solid #17332f}
+
+/* ---------- small screens ---------- */
+@media (max-width:820px), (orientation:portrait) and (max-width:1024px){
+  :root{--m:min(calc(100vw / 390), calc(100vh / 760));--u:var(--m)}
+  .links,.main .btn{display:none}
+  .util{top:calc(12 * var(--m));left:calc(20 * var(--m));right:calc(20 * var(--m))}
+  .main{top:calc(32 * var(--m));left:calc(20 * var(--m));right:calc(20 * var(--m));height:calc(44 * var(--m))}
+  .brand{font-size:calc(23 * var(--m))}
+  .burger{position:absolute;right:calc(-9 * var(--m));top:0;width:calc(44 * var(--m));height:calc(44 * var(--m));display:grid;place-content:center;gap:calc(6 * var(--m))}
+  .burger i{width:calc(26 * var(--m));height:2px;background:#fff}
+  #menu{display:block;position:absolute;right:calc(20 * var(--m));top:calc(80 * var(--m));width:calc(220 * var(--m));padding:calc(8 * var(--m)) 0;background:var(--deep);visibility:hidden;opacity:0;transform:translateY(calc(-8 * var(--m)));transition:opacity .25s,transform .25s,visibility .25s}
+  #menu.open{visibility:visible;opacity:1;transform:none}
+  #menu a,#menu button{display:block;width:100%;text-align:left;padding:calc(13 * var(--m)) calc(20 * var(--m));font-size:calc(16 * var(--m));font-weight:500}
+  .hero,.fin{left:calc(20 * var(--m));right:calc(20 * var(--m));top:calc(94 * var(--m))}
+  .fin{top:calc(88 * var(--m))}
+  #shade3{background:linear-gradient(180deg, rgba(6,24,24,.7) 0%, rgba(6,24,24,0) 45%, rgba(6,24,24,0) 78%, rgba(6,24,24,.9) 94%)}
+  .eyebrow{font-size:calc(18 * var(--m))}
+  .h1{font-size:calc(43 * var(--m));line-height:1.02;margin-top:calc(4 * var(--m))}
+  .btn{height:calc(44 * var(--m));padding:0 calc(18 * var(--m));font-size:max(12px,calc(13 * var(--m)))}
+  .hero .h1{font-size:calc(36 * var(--m))}
+  .hero .h1 .wide{display:none}
+  .hero{bottom:calc(28 * var(--m))}
+  #heroIn{height:100%}
+  .hero .btn{position:absolute;left:0;bottom:0;margin:0;background:rgba(13,40,38,.55)}
+  .fin .h1{font-size:calc(40 * var(--m))}
+  .fin p{font-size:max(13px,calc(14 * var(--m)));width:auto;max-width:none;margin-top:calc(10 * var(--m));line-height:1.45}
+  .fin .note{position:fixed;left:calc(20 * var(--m));right:calc(20 * var(--m));bottom:calc(20 * var(--m));font-size:12px}
+  .fin .cta{margin-top:calc(14 * var(--m));gap:calc(8 * var(--m))}
+  .rail{right:calc(54 * var(--m));top:auto;bottom:calc(226 * var(--m));height:calc(300 * var(--m))}
+  .rail button{width:calc(44 * var(--m));height:calc(28 * var(--m));font-size:max(12px,calc(13 * var(--m)));padding-left:calc(12 * var(--m))}
+  #dot{width:calc(12 * var(--m));height:calc(12 * var(--m))}
+  #alt{right:calc(14 * var(--m));font-size:calc(14 * var(--m))}
+  .foot{left:calc(20 * var(--m));right:calc(20 * var(--m));bottom:calc(28 * var(--m));width:auto;height:calc(168 * var(--m))}
+  .counter{font-size:calc(28 * var(--m));line-height:calc(36 * var(--m));height:calc(36 * var(--m));gap:calc(8 * var(--m))}
+  .num{height:calc(36 * var(--m));width:calc(48 * var(--m))}
+  .cap{margin-top:calc(2 * var(--m))}
+  .cap h2{font-size:calc(27 * var(--m))}
+  .cap p{font-size:max(14px,calc(14 * var(--m)));line-height:1.45;margin-top:calc(5 * var(--m))}
+  #shade2{background:linear-gradient(0deg, rgba(8,24,22,.92) 0%, rgba(8,24,22,.78) 22%, rgba(8,24,22,0) 46%),linear-gradient(270deg, rgba(8,24,22,.5) 0%, rgba(8,24,22,0) 30%)}
+  .tag span{font-size:12px;padding:calc(5 * var(--m)) calc(9 * var(--m))}
+  .tag.show i{height:calc(28 * var(--m))}
+  #plans{width:100vw;max-width:none;height:100dvh;max-height:none}
+  .ph{padding:10px 18px 6px}.ph h2{font-size:25px}.tabs{padding:0 12px}
+  .sheet{display:block;overflow-y:auto;padding:16px 18px 28px}
+  .sheet[hidden]{display:none}
+  .draw svg{height:auto;display:block}
+  .side{overflow:visible;padding:18px 0 0}
+}
+/* phone on its side: too short for the stacked caption */
+@media (max-height:480px) and (orientation:landscape){
+  :root{--u:calc(100vw / 1200)}
+  .util{display:none!important}.links{left:calc(270px + 6vw);gap:16px;font-size:13px}.fin p{max-width:38vw}.main{top:14px}
+  .fin .note{position:static}
+  .hero,.fin{top:70px}.hero .h1{font-size:31px}.hero .h1 .wide{display:inline}.fin .h1{font-size:30px}
+  .rail{height:auto;top:88px;bottom:28px;right:64px}.rail button{height:20px}
+  .foot{right:110px;height:auto;bottom:16px}.cap h2{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer"><picture><source media="(max-aspect-ratio: 4/5)" srcset="media/0-exterior-portrait.webp"><img src="media/0-exterior.webp" alt="The tower at sunset, with planted terraces and rooftop courts" fetchpriority="high"></picture></div>
+  <div class="layer"><picture><img src="media/1-arrival.webp" alt="The bronze entrance canopy and glass doors at dusk" fetchpriority="low"></picture></div>
+  <div class="layer"><picture><img src="media/2-training-hall.webp" alt="The training hall, with three blocks of seats facing the stage" fetchpriority="low"></picture></div>
+  <div class="layer"><picture><img src="media/3-office.webp" alt="The open office looking out to a planted terrace" fetchpriority="low"></picture></div>
+  <div class="layer"><picture><img src="media/4-wellness-garden.webp" alt="The open-air cafeteria on the fifth-floor garden terrace" fetchpriority="low"></picture></div>
+  <div class="layer"><picture><img src="media/5-residence.webp" alt="A living and dining room opening to a planted balcony" fetchpriority="low"></picture></div>
+  <div class="layer"><picture><img src="media/6-double-height-living.webp" alt="The double-height living room with a glass wall and overlook gallery" fetchpriority="low"></picture></div>
+  <div class="layer"><picture><img src="media/7-roof.webp" alt="Two rooftop padel courts, the solar pergola and garden lounge" fetchpriority="low"></picture></div>
+  <div class="layer"><picture><source media="(max-aspect-ratio: 4/5)" srcset="media/8-night-portrait.webp"><img src="media/8-night.webp" alt="The tower lit up at night" fetchpriority="low"></picture></div>
+  <div id="slab" aria-hidden="true"><span id="slabT"></span></div>
+  <div id="shade"></div><div id="shade2"></div><div id="shade3"></div>
+</div>
+
+<div id="ui">
+  <div class="util ld"><span>Concept design study</span><span>AI-generated images</span></div>
+  <nav class="main ld" aria-label="Main">
+    <a href="#top" class="brand" data-ride="0">The Vertical Garden Estate</a>
+    <div class="links"><a href="#workplace" data-ride="3" data-scene="2 3">Workplace</a><a href="#wellness" data-ride="4" data-scene="4">Wellness</a><a href="#residences" data-ride="5" data-scene="5 6">Residences</a><a href="#rooftop" data-ride="7" data-scene="7">Rooftop</a></div>
+    <button type="button" class="btn solid" data-plans>Floor plans</button>
+    <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+  </nav>
+
+  <div class="hero" id="hero"><div id="heroIn" class="ld">
+    <div class="eyebrow">Ground plus ten</div>
+    <h1 class="h1">A garden,<br>eleven<br class="wide"> storeys<br>tall</h1>
+    <button type="button" class="btn ghost" id="explore" data-ride="1">Ride to the roof</button>
+  </div></div>
+
+  <div id="tags" aria-hidden="true">
+    <div class="tag" data-k="1" data-u=".13" data-v=".77" data-in="2.3" data-out="3.1"><span>Reflecting pool</span><i></i><b></b></div>
+    <div class="tag" data-k="2" data-u=".5" data-v=".53" data-in="3.95" data-out="4.85"><span>Stage</span><i></i><b></b></div>
+    <div class="tag" data-k="2" data-u=".24" data-v=".68" data-in="4.05" data-out="4.85"><span>Three blocks of 100</span><i></i><b></b></div>
+    <div class="tag" data-k="3" data-u=".5" data-v=".5" data-in="5.8" data-out="6.65"><span>Team terrace</span><i></i><b></b></div>
+    <div class="tag" data-k="3" data-u=".08" data-v=".52" data-in="5.9" data-out="6.65"><span>Meeting rooms</span><i></i><b></b></div>
+    <div class="tag" data-k="3" data-u=".8" data-v=".55" data-in="6.0" data-out="6.65"><span>80 workstations</span><i></i><b></b></div>
+    <div class="tag" data-k="4" data-u=".17" data-v=".52" data-in="7.6" data-out="8.45"><span>Indoor cafeteria</span><i></i><b></b></div>
+    <div class="tag" data-k="4" data-u=".5" data-v=".63" data-in="7.75" data-out="8.45"><span>Open-air cafeteria</span><i></i><b></b></div>
+    <div class="tag" data-k="5" data-u=".14" data-v=".55" data-in="9.4" data-out="10.15"><span>Living, 34 × 26 ft</span><i></i><b></b></div>
+    <div class="tag" data-k="5" data-u=".5" data-v=".42" data-in="9.5" data-out="10.15"><span>Planted balcony</span><i></i><b></b></div>
+    <div class="tag" data-k="5" data-u=".8" data-v=".51" data-in="9.6" data-out="10.15"><span>Dining, 18 × 26 ft</span><i></i><b></b></div>
+    <div class="tag" data-k="6" data-u=".18" data-v=".3" data-in="11.05" data-out="11.85"><span>Overlook gallery</span><i></i><b></b></div>
+    <div class="tag" data-k="6" data-u=".48" data-v=".7" data-in="11.2" data-out="11.85"><span>52 × 50 ft</span><i></i><b></b></div>
+    <div class="tag" data-k="7" data-u=".29" data-v=".5" data-in="12.8" data-out="13.4"><span>Padel court</span><i></i><b></b></div>
+    <div class="tag" data-k="7" data-u=".67" data-v=".46" data-in="12.85" data-out="13.4"><span>Padel court</span><i></i><b></b></div>
+    <div class="tag" data-k="7" data-u=".8" data-v=".56" data-in="12.95" data-out="13.4"><span>Solar pergola</span><i></i><b></b></div>
+  </div>
+
+  <div class="rail ld" id="rail"><div class="line"></div><i style="bottom:0.00%"></i><i style="bottom:9.04%"></i><i style="bottom:22.60%"></i><i style="bottom:32.77%"></i><i style="bottom:41.24%"></i><i style="bottom:49.72%"></i><i style="bottom:59.32%"></i><i style="bottom:67.23%"></i><i style="bottom:75.14%"></i><i style="bottom:83.05%"></i><i style="bottom:91.53%"></i><i style="bottom:100.00%"></i><div id="dot" aria-hidden="true"><span id="alt">0 ft</span></div><button type="button" data-ride="1" style="bottom:0.00%" aria-label="Ground, the arrival">G</button><button type="button" data-ride="2" style="bottom:9.04%" aria-label="Level 1, training hall">1</button><button type="button" data-ride="3" style="bottom:32.77%" aria-label="Level 3, office">3</button><button type="button" data-ride="4" style="bottom:49.72%" aria-label="Level 5, wellness garden">5</button><button type="button" data-ride="5" style="bottom:59.32%" aria-label="Levels 6 to 8, homes">6–8</button><button type="button" data-ride="6" style="bottom:83.05%" aria-label="Level 9, double-height living">9</button><button type="button" data-ride="7" style="bottom:100.00%" aria-label="Roof, padel and sky garden">Roof</button></div>
+
+  <div class="foot">
+    <div class="counter" id="counter" aria-hidden="true"><span id="cWord">Ground</span><div class="num" id="cNum"></div></div>
+    <div class="cap" id="cap" aria-live="polite"><h2 id="capH"></h2><p id="capP"></p></div>
+  </div>
+
+  <div id="finale" inert>
+    <div class="fin">
+      <div class="eyebrow fx">Work, wellness and home</div>
+      <h2 class="h1 fx">Lights on,<br>every floor</h2>
+      <p class="fx">169,400 sq ft across eleven storeys, rising 177 ft to the roof, on a planned 75,400 sq ft plot.</p>
+      <div class="cta fx"><button type="button" class="btn solid" data-plans>See the floor plans</button><button type="button" class="btn ghost" data-ride="0">Ride again</button></div>
+      <p class="note fx">Concept of October 2026. All sizes are gross planning figures, still to be validated by architects and engineers. Images are AI-generated impressions.</p>
+    </div>
+  </div>
+
+  <div id="menu"><a href="#workplace" data-ride="3">Workplace</a><a href="#wellness" data-ride="4">Wellness</a><a href="#residences" data-ride="5">Residences</a><a href="#rooftop" data-ride="7">Rooftop</a><button type="button" data-plans>Floor plans</button></div>
+</div>
+
+<dialog id="plans" aria-labelledby="plansH">
+  <div class="ph"><h2 id="plansH">Floor plans</h2><button type="button" id="plansX" aria-label="Close floor plans"><svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button></div>
+  <div class="tabs" role="tablist" aria-label="Level"><button type="button" class="lv" role="tab" id="lv0" aria-controls="sh0" aria-selected="true" aria-label="Ground">G</button><button type="button" class="lv" role="tab" id="lv1" aria-controls="sh1" aria-selected="false" aria-label="Level 1">1</button><button type="button" class="lv" role="tab" id="lv2" aria-controls="sh2" aria-selected="false" aria-label="Level 2">2</button><button type="button" class="lv" role="tab" id="lv3" aria-controls="sh3" aria-selected="false" aria-label="Level 3">3</button><button type="button" class="lv" role="tab" id="lv4" aria-controls="sh4" aria-selected="false" aria-label="Level 4">4</button><button type="button" class="lv" role="tab" id="lv5" aria-controls="sh5" aria-selected="false" aria-label="Level 5">5</button><button type="button" class="lv" role="tab" id="lv6" aria-controls="sh6" aria-selected="false" aria-label="Levels 6–8">6–8</button><button type="button" class="lv" role="tab" id="lv7" aria-controls="sh7" aria-selected="false" aria-label="Levels 9–10">9–10</button><button type="button" class="lv" role="tab" id="lv8" aria-controls="sh8" aria-selected="false" aria-label="Roof">Roof</button></div>
+  <section class="sheet" role="tabpanel" id="sh0" aria-labelledby="lv0">
+    <div class="draw"><svg viewBox="-1 -1 142 112" role="img" aria-label="Ground floor plan"><rect class="r x" x="0" y="0" width="140" height="110"/><g data-r="1"><rect class="r s" x="0" y="0" width="52" height="38"/><text x="26" y="21">1</text></g><g data-r="2"><rect class="r s" x="0" y="38" width="26" height="26"/><text x="13" y="53">2</text></g><g data-r="3"><rect class="r s" x="26" y="38" width="26" height="26"/><text x="39" y="53">3</text></g><g data-r="4"><rect class="r w" x="0" y="64" width="52" height="46"/><text x="26" y="89">4</text></g><g data-r="5"><rect class="r s" x="88" y="0" width="52" height="38"/><text x="114" y="21">5</text></g><g data-r="6"><rect class="r s" x="88" y="38" width="52" height="26"/><text x="114" y="53">6</text></g><g data-r="7"><rect class="r s" x="88" y="64" width="52" height="18"/><text x="114" y="75">7</text></g><g data-r="8"><rect class="r w" x="88" y="82" width="52" height="28"/><text x="114" y="98">8</text></g><rect class="r c" x="58" y="0" width="24" height="110"/><text class="t" x="70" y="54">Lifts +</text><text class="t" x="70" y="59">stairs</text></svg><small>Front, road side</small></div>
+    <div class="side"><h3>Ground</h3><p>Warehouse, reception and arrival.</p><ol><li data-r="1"><b>1</b><span>Books + journals</span><em>52 × 38 ft</em></li><li data-r="2"><b>2</b><span>Dispatch + packing</span><em>26 × 26 ft</em></li><li data-r="3"><b>3</b><span>Receiving</span><em>26 × 26 ft</em></li><li data-r="4"><b>4</b><span>Six parking bays</span><em>52 × 46 ft</em></li><li data-r="5"><b>5</b><span>Supplement store</span><em>52 × 38 ft</em></li><li data-r="6"><b>6</b><span>Merchandise + stores</span><em>52 × 26 ft</em></li><li data-r="7"><b>7</b><span>Arrival + support</span><em>52 × 18 ft</em></li><li data-r="8"><b>8</b><span>Business reception</span><em>52 × 28 ft</em></li></ol><div class="key"><span><i class="k w"></i>Work + living</span><span><i class="k s"></i>Support</span></div></div>
+  </section>
+  <section class="sheet" role="tabpanel" id="sh1" aria-labelledby="lv1" hidden>
+    <div class="draw"><svg viewBox="-1 -1 142 112" role="img" aria-label="Level 1 floor plan"><rect class="r x" x="0" y="0" width="140" height="110"/><g data-r="1"><rect class="r w" x="0" y="0" width="52" height="102"/><text x="26" y="53">1</text></g><g data-r="2"><rect class="r c" x="0" y="102" width="52" height="8"/><text class="t" x="26" y="107.3">2</text></g><g data-r="3"><rect class="r h" x="88" y="0" width="26" height="28"/><text x="101" y="16">3</text></g><g data-r="4"><rect class="r s" x="114" y="0" width="26" height="28"/><text x="127" y="16">4</text></g><g data-r="5"><rect class="r s" x="88" y="28" width="26" height="25"/><text x="101" y="42.5">5</text></g><g data-r="6"><rect class="r s" x="114" y="28" width="26" height="25"/><text x="127" y="42.5">6</text></g><g data-r="7"><rect class="r w" x="88" y="53" width="52" height="39"/><text x="114" y="74.5">7</text></g><g data-r="8"><rect class="r g" x="88" y="92" width="52" height="18"/><text x="114" y="103">8</text></g><rect class="r c" x="58" y="0" width="24" height="110"/><text class="t" x="70" y="54">Lifts +</text><text class="t" x="70" y="59">stairs</text></svg><small>Front, road side</small></div>
+    <div class="side"><h3>Level 1</h3><p>300-seat training hall and foyer museum.</p><ol><li data-r="1"><b>1</b><span>Training hall</span><em>52 × 102 ft</em></li><li data-r="2"><b>2</b><span>Entry lobby</span><em>52 × 8 ft</em></li><li data-r="3"><b>3</b><span>Green room</span><em>26 × 28 ft</em></li><li data-r="4"><b>4</b><span>Backstage</span><em>26 × 28 ft</em></li><li data-r="5"><b>5</b><span>Toilets</span><em>26 × 25 ft</em></li><li data-r="6"><b>6</b><span>AV + store</span><em>26 × 25 ft</em></li><li data-r="7"><b>7</b><span>Foyer + journey museum</span><em>52 × 39 ft</em></li><li data-r="8"><b>8</b><span>Shaded arrival balcony</span><em>52 × 18 ft</em></li></ol><div class="key"><span><i class="k w"></i>Work + living</span><span><i class="k s"></i>Support</span><span><i class="k g"></i>Garden + sport</span><span><i class="k h"></i>Quiet + private</span></div></div>
+  </section>
+  <section class="sheet" role="tabpanel" id="sh2" aria-labelledby="lv2" hidden>
+    <div class="draw"><svg viewBox="-1 -1 142 112" role="img" aria-label="Level 2 floor plan"><rect class="r x" x="0" y="0" width="140" height="110"/><g data-r="1"><rect class="r w" x="0" y="0" width="52" height="80"/><text x="26" y="42">1</text></g><g data-r="2"><rect class="r c" x="0" y="80" width="52" height="8"/><text class="t" x="26" y="85.3">2</text></g><g data-r="3"><rect class="r h" x="0" y="88" width="25" height="22"/><text x="12.5" y="101">3</text></g><g data-r="4"><rect class="r h" x="25" y="88" width="27" height="22"/><text x="38.5" y="101">4</text></g><g data-r="5"><rect class="r w" x="88" y="0" width="26" height="17"/><text x="101" y="10.5">5</text></g><g data-r="6"><rect class="r w" x="88" y="17" width="26" height="17"/><text x="101" y="27.5">6</text></g><g data-r="7"><rect class="r w" x="88" y="34" width="26" height="17"/><text x="101" y="44.5">7</text></g><g data-r="8"><rect class="r s" x="88" y="51" width="26" height="14"/><text x="101" y="60">8</text></g><g data-r="9"><rect class="r g" x="88" y="65" width="26" height="25"/><text x="101" y="79.5">9</text></g><g data-r="10"><rect class="r g" x="88" y="90" width="26" height="20"/><text x="101" y="102">10</text></g><g data-r="11"><rect class="r s" x="114" y="0" width="26" height="110"/><text x="127" y="57">11</text></g><rect class="r c" x="58" y="0" width="24" height="110"/><text class="t" x="70" y="54">Lifts +</text><text class="t" x="70" y="59">stairs</text></svg><small>Front, road side</small></div>
+    <div class="side"><h3>Level 2</h3><p>Studios, bowling and quiet rooms.</p><ol><li data-r="1"><b>1</b><span>Recording studio</span><em>52 × 80 ft</em></li><li data-r="2"><b>2</b><span>Studio entry</span><em>52 × 8 ft</em></li><li data-r="3"><b>3</b><span>Meditation + temple</span><em>25 × 22 ft</em></li><li data-r="4"><b>4</b><span>Angel Room</span><em>27 × 22 ft</em></li><li data-r="5"><b>5</b><span>Small studio</span><em>26 × 17 ft</em></li><li data-r="6"><b>6</b><span>Small studio</span><em>26 × 17 ft</em></li><li data-r="7"><b>7</b><span>Small studio</span><em>26 × 17 ft</em></li><li data-r="8"><b>8</b><span>WC + control</span><em>26 × 14 ft</em></li><li data-r="9"><b>9</b><span>Table tennis</span><em>26 × 25 ft</em></li><li data-r="10"><b>10</b><span>Video + carrom</span><em>26 × 20 ft</em></li><li data-r="11"><b>11</b><span>Two bowling lanes</span><em>26 × 110 ft</em></li></ol><div class="key"><span><i class="k w"></i>Work + living</span><span><i class="k s"></i>Support</span><span><i class="k g"></i>Garden + sport</span><span><i class="k h"></i>Quiet + private</span></div></div>
+  </section>
+  <section class="sheet" role="tabpanel" id="sh3" aria-labelledby="lv3" hidden>
+    <div class="draw"><svg viewBox="-1 -1 142 112" role="img" aria-label="Level 3 floor plan"><rect class="r x" x="0" y="0" width="140" height="110"/><g data-r="1"><rect class="r w" x="0" y="22" width="52" height="74"/><text x="26" y="61">1</text></g><g data-r="2"><rect class="r w" x="88" y="22" width="52" height="74"/><text x="114" y="61">2</text></g><g data-r="3"><rect class="r w" x="0" y="0" width="26" height="22"/><text x="13" y="13">3</text></g><g data-r="4"><rect class="r w" x="26" y="0" width="26" height="22"/><text x="39" y="13">4</text></g><g data-r="5"><rect class="r w" x="88" y="0" width="26" height="22"/><text x="101" y="13">5</text></g><g data-r="6"><rect class="r s" x="114" y="0" width="26" height="22"/><text x="127" y="13">6</text></g><g data-r="7"><rect class="r g" x="0" y="96" width="52" height="14"/><text x="26" y="105">7</text></g><g data-r="8"><rect class="r w" x="88" y="96" width="52" height="14"/><text x="114" y="105">8</text></g><rect class="r c" x="58" y="0" width="24" height="110"/><text class="t" x="70" y="54">Lifts +</text><text class="t" x="70" y="59">stairs</text></svg><small>Front, road side</small></div>
+    <div class="side"><h3>Level 3</h3><p>Execution office, 80 workstations.</p><ol><li data-r="1"><b>1</b><span>Open office A</span><em>52 × 74 ft</em></li><li data-r="2"><b>2</b><span>Open office B</span><em>52 × 74 ft</em></li><li data-r="3"><b>3</b><span>Meeting room</span><em>26 × 22 ft</em></li><li data-r="4"><b>4</b><span>Focus + calls</span><em>26 × 22 ft</em></li><li data-r="5"><b>5</b><span>Meeting room</span><em>26 × 22 ft</em></li><li data-r="6"><b>6</b><span>WC, pantry + IT</span><em>26 × 22 ft</em></li><li data-r="7"><b>7</b><span>Team terrace</span><em>52 × 14 ft</em></li><li data-r="8"><b>8</b><span>Collaboration lounge</span><em>52 × 14 ft</em></li></ol><div class="key"><span><i class="k w"></i>Work + living</span><span><i class="k s"></i>Support</span><span><i class="k g"></i>Garden + sport</span></div></div>
+  </section>
+  <section class="sheet" role="tabpanel" id="sh4" aria-labelledby="lv4" hidden>
+    <div class="draw"><svg viewBox="-1 -1 142 112" role="img" aria-label="Level 4 floor plan"><rect class="r x" x="0" y="0" width="140" height="110"/><g data-r="1"><rect class="r w" x="0" y="32" width="52" height="66"/><text x="26" y="67">1</text></g><g data-r="2"><rect class="r w" x="0" y="0" width="26" height="32"/><text x="13" y="18">2</text></g><g data-r="3"><rect class="r s" x="26" y="0" width="26" height="32"/><text x="39" y="18">3</text></g><g data-r="4"><rect class="r w" x="0" y="98" width="52" height="12"/><text x="26" y="106">4</text></g><g data-r="5"><rect class="r w" x="88" y="0" width="52" height="59"/><text x="114" y="31.5">5</text></g><g data-r="6"><rect class="r h" x="88" y="59" width="52" height="35"/><text x="114" y="78.5">6</text></g><g data-r="7"><rect class="r g" x="88" y="94" width="52" height="16"/><text x="114" y="104">7</text></g><rect class="r c" x="58" y="0" width="24" height="110"/><text class="t" x="70" y="54">Lifts +</text><text class="t" x="70" y="59">stairs</text></svg><small>Front, road side</small></div>
+    <div class="side"><h3>Level 4</h3><p>Leadership team and 36-seat boardroom.</p><ol><li data-r="1"><b>1</b><span>Leadership team, 48 desks</span><em>52 × 66 ft</em></li><li data-r="2"><b>2</b><span>Meeting + coaching</span><em>26 × 32 ft</em></li><li data-r="3"><b>3</b><span>WC, pantry + IT</span><em>26 × 32 ft</em></li><li data-r="4"><b>4</b><span>Team lounge</span><em>52 × 12 ft</em></li><li data-r="5"><b>5</b><span>Boardroom</span><em>52 × 59 ft</em></li><li data-r="6"><b>6</b><span>Executive suite</span><em>52 × 35 ft</em></li><li data-r="7"><b>7</b><span>Garden terrace</span><em>52 × 16 ft</em></li></ol><div class="key"><span><i class="k w"></i>Work + living</span><span><i class="k s"></i>Support</span><span><i class="k g"></i>Garden + sport</span><span><i class="k h"></i>Quiet + private</span></div></div>
+  </section>
+  <section class="sheet" role="tabpanel" id="sh5" aria-labelledby="lv5" hidden>
+    <div class="draw"><svg viewBox="-1 -1 142 112" role="img" aria-label="Level 5 floor plan"><rect class="r x" x="0" y="0" width="140" height="110"/><g data-r="1"><rect class="r g" x="0" y="18" width="52" height="76"/><text x="26" y="58">1</text></g><g data-r="2"><rect class="r g" x="0" y="94" width="52" height="16"/><text x="26" y="104">2</text></g><g data-r="3"><rect class="r s" x="0" y="0" width="52" height="18"/><text x="26" y="11">3</text></g><g data-r="4"><rect class="r h" x="88" y="0" width="26" height="21"/><text x="101" y="12.5">4</text></g><g data-r="5"><rect class="r h" x="114" y="0" width="26" height="21"/><text x="127" y="12.5">5</text></g><g data-r="6"><rect class="r h" x="88" y="21" width="52" height="21"/><text x="114" y="33.5">6</text></g><g data-r="7"><rect class="r s" x="88" y="42" width="52" height="16"/><text x="114" y="52">7</text></g><g data-r="8"><rect class="r w" x="88" y="58" width="52" height="28"/><text x="114" y="74">8</text></g><g data-r="9"><rect class="r g" x="88" y="86" width="52" height="24"/><text x="114" y="100">9</text></g><rect class="r c" x="58" y="0" width="24" height="110"/><text class="t" x="70" y="54">Lifts +</text><text class="t" x="70" y="59">stairs</text></svg><small>Front, road side</small></div>
+    <div class="side"><h3>Level 5</h3><p>Gym, recovery and garden cafeteria.</p><ol><li data-r="1"><b>1</b><span>Gym</span><em>52 × 76 ft</em></li><li data-r="2"><b>2</b><span>Outdoor mobility terrace</span><em>52 × 16 ft</em></li><li data-r="3"><b>3</b><span>Changing + showers</span><em>52 × 18 ft</em></li><li data-r="4"><b>4</b><span>Sauna + ice bath</span><em>26 × 21 ft</em></li><li data-r="5"><b>5</b><span>Jacuzzi + recovery</span><em>26 × 21 ft</em></li><li data-r="6"><b>6</b><span>Therapy + quiet rooms</span><em>52 × 21 ft</em></li><li data-r="7"><b>7</b><span>Kitchen</span><em>52 × 16 ft</em></li><li data-r="8"><b>8</b><span>Indoor cafeteria</span><em>52 × 28 ft</em></li><li data-r="9"><b>9</b><span>Open-air cafeteria</span><em>52 × 24 ft</em></li></ol><div class="key"><span><i class="k w"></i>Work + living</span><span><i class="k s"></i>Support</span><span><i class="k g"></i>Garden + sport</span><span><i class="k h"></i>Quiet + private</span></div></div>
+  </section>
+  <section class="sheet" role="tabpanel" id="sh6" aria-labelledby="lv6" hidden>
+    <div class="draw"><svg viewBox="-1 -1 142 112" role="img" aria-label="Levels 6–8 floor plan"><rect class="r x" x="0" y="0" width="140" height="110"/><g data-r="1"><rect class="r w" x="0" y="72" width="34" height="26"/><text x="17" y="87">1</text></g><g data-r="2"><rect class="r w" x="34" y="72" width="18" height="26"/><text x="43" y="87">2</text></g><g data-r="3"><rect class="r h" x="0" y="8" width="22" height="24"/><text x="11" y="22">3</text></g><g data-r="4"><rect class="r h" x="0" y="40" width="22" height="24"/><text x="11" y="54">4</text></g><g data-r="5"><rect class="r h" x="28" y="40" width="24" height="24"/><text x="40" y="54">5</text></g><g data-r="6"><rect class="r s" x="28" y="8" width="24" height="24"/><text x="40" y="22">6</text></g><g data-r="7"><rect class="r g" x="0" y="98" width="52" height="12"/><text x="26" y="106">7</text></g><g data-r="8"><rect class="r g" x="0" y="0" width="52" height="8"/><text class="t" x="26" y="5.3">8</text></g><g data-r="1"><rect class="r w" x="88" y="72" width="34" height="26"/><text x="105" y="87">1</text></g><g data-r="2"><rect class="r w" x="122" y="72" width="18" height="26"/><text x="131" y="87">2</text></g><g data-r="3"><rect class="r h" x="88" y="8" width="22" height="24"/><text x="99" y="22">3</text></g><g data-r="4"><rect class="r h" x="88" y="40" width="22" height="24"/><text x="99" y="54">4</text></g><g data-r="5"><rect class="r h" x="116" y="40" width="24" height="24"/><text x="128" y="54">5</text></g><g data-r="6"><rect class="r s" x="116" y="8" width="24" height="24"/><text x="128" y="22">6</text></g><g data-r="7"><rect class="r g" x="88" y="98" width="52" height="12"/><text x="114" y="106">7</text></g><g data-r="8"><rect class="r g" x="88" y="0" width="52" height="8"/><text class="t" x="114" y="5.3">8</text></g><rect class="r c" x="58" y="0" width="24" height="110"/><text class="t" x="70" y="54">Lifts +</text><text class="t" x="70" y="59">stairs</text></svg><small>Front, road side</small></div>
+    <div class="side"><h3>Levels 6–8</h3><p>Two three-bedroom homes on each level. Both homes on a level share the same layout, so each room is listed once.</p><ol><li data-r="1"><b>1</b><span>Living + family</span><em>34 × 26 ft</em></li><li data-r="2"><b>2</b><span>Dining</span><em>18 × 26 ft</em></li><li data-r="3"><b>3</b><span>Bedroom suite</span><em>22 × 24 ft</em></li><li data-r="4"><b>4</b><span>Bedroom suite</span><em>22 × 24 ft</em></li><li data-r="5"><b>5</b><span>Bedroom suite</span><em>24 × 24 ft</em></li><li data-r="6"><b>6</b><span>Kitchen + utility</span><em>24 × 24 ft</em></li><li data-r="7"><b>7</b><span>Front balcony</span><em>52 × 12 ft</em></li><li data-r="8"><b>8</b><span>Rear balcony</span><em>52 × 8 ft</em></li></ol><div class="key"><span><i class="k w"></i>Work + living</span><span><i class="k s"></i>Support</span><span><i class="k g"></i>Garden + sport</span><span><i class="k h"></i>Quiet + private</span></div></div>
+  </section>
+  <section class="sheet" role="tabpanel" id="sh7" aria-labelledby="lv7" hidden>
+    <div class="draw"><svg viewBox="-1 -1 142 112" role="img" aria-label="Levels 9–10 floor plan"><rect class="r x" x="0" y="0" width="140" height="110"/><text x="70" y="53">Private residence</text><text class="t" x="70" y="60">Room layout not published</text></svg><small>Front, road side</small></div>
+    <div class="side"><h3>Levels 9–10</h3><p>Duplex residence. A four-bedroom duplex around a 52 × 50 ft double-height living room, with a 30-seat home theatre and planted terraces.</p></div>
+  </section>
+  <section class="sheet" role="tabpanel" id="sh8" aria-labelledby="lv8" hidden>
+    <div class="draw"><svg viewBox="-1 -1 142 124" role="img" aria-label="Roof floor plan"><rect class="r x" x="0" y="0" width="140" height="122"/><g data-r="1"><rect class="r p" x="9.5" y="19.4" width="32.8" height="65.6"/><text x="25.9" y="41.08">1</text></g><path d="M9.5 52.2h32.8M9.5 29.24h32.8M9.5 75.16h32.8" stroke="#fff" stroke-width=".5" fill="none"/><g data-r="1"><rect class="r p" x="97.5" y="19.4" width="32.8" height="65.6"/><text x="113.9" y="41.08">1</text></g><path d="M97.5 52.2h32.8M97.5 29.24h32.8M97.5 75.16h32.8" stroke="#fff" stroke-width=".5" fill="none"/><g data-r="2"><rect class="r g" x="0" y="92" width="52" height="24"/><text x="26" y="106">2</text></g><g data-r="3"><rect class="r g" x="88" y="92" width="52" height="24"/><text x="114" y="106">3</text></g><rect class="r c" x="58" y="6" width="24" height="110"/><text class="t" x="70" y="60">Lifts +</text><text class="t" x="70" y="65">stairs</text><rect x="3" y="3" width="134" height="116" fill="none" stroke="#17332f" stroke-width=".6" stroke-dasharray="2 1.6"/></svg><small>Front, road side</small></div>
+    <div class="side"><h3>Roof</h3><p>Two padel courts and a sky garden. The dashed line is the 152 m perimeter route.</p><ol><li data-r="1"><b>1</b><span>Padel court</span><em>20 × 10 m</em></li><li data-r="2"><b>2</b><span>Private garden</span><em>52 × 24 ft</em></li><li data-r="3"><b>3</b><span>Sunset lounge + solar pergola</span><em>52 × 24 ft</em></li></ol><div class="key"><span><i class="k g"></i>Garden + sport</span></div></div>
+  </section>
+</dialog>
+
+<div id="scroller"></div>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, p) => a + (b - a) * p;
+const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+const T_END = 15, REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TALL = matchMedia('(max-aspect-ratio: 4/5)');
+
+/* write a style / class / text only when it changed */
+const memo = new WeakMap();
+const changed = (el, key, val) => {
+  let m = memo.get(el); if (!m) memo.set(el, m = {});
+  if (m[key] === val) return false;
+  m[key] = val; return true;
+};
+const css = (el, prop, val) => { if (changed(el, prop, val)) el.style[prop] = val; };
+const cls = (el, name, on) => { if (changed(el, '.' + name, on)) el.classList.toggle(name, on); };
+const text = (el, val) => { if (changed(el, '#text', val)) el.textContent = val; };
+const inert = (el, on) => { if (changed(el, 'inert', on)) el.inert = on; };
+
+/* ---------------------------------------------------------------- scenes
+   keys: [t, opacity, scale, focusU, focusV]. in / out: how the scene is entered and left.
+   A lift moves both floors down the screen with the floor slab between them. */
+const LIFTS = [[4.9,5.7,2,3],[6.7,7.5,3,4],[8.5,9.3,4,5],[10.2,11,5,6],[11.9,12.7,6,7]];
+const SCENES = [
+  {stop:0,    keys:[[0,1,1.04,.48,.5],[.9,1,1.06,.48,.5],[1.8,1,2.1,.53,.72],[2.15,0,2.7,.53,.72]]},
+  {stop:2.75, keys:[[1.8,0,1.2,.5,.6],[2.15,1,1.12,.5,.56],[2.8,1,1.02,.5,.5],[3.35,1,1.7,.5,.6],[3.7,0,2.4,.5,.62]]},
+  {stop:4.35, keys:[[3.35,0,1.3,.5,.52],[3.7,1,1.18,.5,.5],[4.9,1,1.03,.5,.5],[5.7,1,1.06,.5,.5]]},
+  {stop:6.15, keys:[[4.9,1,1.1,.5,.5],[5.7,1,1.03,.5,.5],[6.7,1,1.12,.5,.5],[7.5,1,1.16,.5,.5]]},
+  {stop:7.95, keys:[[6.7,1,1.12,.5,.5],[7.5,1,1.12,.5,.5],[8.5,1,1.02,.5,.5],[9.3,1,1.06,.5,.5]]},
+  {stop:9.7,  keys:[[8.5,1,1.1,.5,.5],[9.3,1,1.03,.5,.5],[10.2,1,1.13,.5,.48],[11,1,1.16,.5,.48]]},
+  {stop:11.4, keys:[[10.2,1,1.16,.5,.4],[11,1,1.14,.5,.42],[11.9,1,1.03,.5,.5],[12.7,1,1.06,.5,.5]]},
+  {stop:13.0, keys:[[11.9,1,1.14,.5,.55],[12.7,1,1.1,.5,.54],[13.4,1,1.03,.5,.5],[13.85,0,1,.5,.5]]},
+  {stop:15,   keys:[[13.4,0,1.16,.6,.5],[13.95,1,1.1,.6,.5],[15,1,1,.5,.5]]}
+];
+/* what a narrow screen looks at in each wide still */
+const PHONE_U = [.5,.5,.5,.5,.47,.6,.5,.42,.5];
+const layers = [...document.querySelectorAll('.layer')], imgs = layers.map(l => l.querySelector('img'));
+const stage = $('stage'), slab = $('slab');
+const tags = [...document.querySelectorAll('.tag')].map(el => ({
+  el, k: +el.dataset.k, u: +el.dataset.u, v: +el.dataset.v, a: +el.dataset.in, b: +el.dataset.out, w: 0
+}));
+const view = SCENES.map(() => ({o: 0, sc: 1, x: 0, y: 0, iw: 1, ih: 1, lift: 0}));
+let W = 1, H = 1, slabH = 0;
+const measureTags = () => { for (const g of tags) g.w = g.el.offsetWidth; };
+function layout() {
+  W = stage.clientWidth; H = stage.clientHeight; slabH = slab.offsetHeight;
+  SCENES.forEach((_, k) => {
+    const ar = TALL.matches && (k === 0 || k === 8) ? 9 / 16 : 16 / 9, s = view[k];
+    if (W / H > ar) { s.iw = W; s.ih = W / ar; } else { s.ih = H; s.iw = H * ar; }
+    s.iw = Math.ceil(s.iw); s.ih = Math.ceil(s.ih);
+    imgs[k].style.width = s.iw + 'px'; imgs[k].style.height = s.ih + 'px';
+  });
+  measureTags();
+}
+function drawLayers(t) {
+  const L = LIFTS.find(l => t > l[0] && t < l[1]), p = L ? ease((t - L[0]) / (L[1] - L[0])) : 0, travel = H + slabH;
+  SCENES.forEach(({keys: K}, k) => {
+    const s = view[k], n = K.length;
+    let a = K[0], b = a, q = 0;
+    if (t >= K[n - 1][0]) a = b = K[n - 1];
+    else if (t > K[0][0]) { let i = 0; while (t >= K[i + 1][0]) i++; a = K[i]; b = K[i + 1]; q = ease((t - a[0]) / (b[0] - a[0])); }
+    s.o = lerp(a[1], b[1], q); s.sc = lerp(a[2], b[2], q); s.lift = 0;
+    if ((k && t <= K[0][0]) || (k < 8 && t >= K[n - 1][0])) s.o = 0;
+    if (L && s.o) {
+      if (REDUCED) s.o = k === L[3] ? p : 1; else s.lift = k === L[2] ? p * travel : (p - 1) * travel;
+    }
+    const w = s.iw * s.sc, h = s.ih * s.sc, mx = Math.max(0, (w - W) / 2), my = Math.max(0, (h - H) / 2);
+    const tall = s.ih > s.iw, fv = lerp(a[4], b[4], q) - (tall ? .12 * clamp(2 - s.sc) : 0);
+    const fu = W < H && s.iw > s.ih ? PHONE_U[k] : lerp(a[3], b[3], q);
+    s.x = clamp((.5 - fu) * w, -mx, mx); s.y = clamp((.5 - fv) * h, -my, my);
+    const on = s.o > .001;
+    css(layers[k], 'visibility', on ? 'visible' : 'hidden');
+    css(layers[k], 'opacity', s.o.toFixed(4));
+    if (on) {
+      css(layers[k], 'transform', `translate3d(0,${s.lift.toFixed(2)}px,0)`);
+      css(imgs[k], 'transform', `translate(-50%,-50%) translate(${s.x.toFixed(2)}px,${s.y.toFixed(2)}px) scale(${s.sc.toFixed(5)})`);
+    }
+  });
+  const sl = L && !REDUCED;
+  css(slab, 'visibility', sl ? 'visible' : 'hidden');
+  if (sl) {
+    css(slab, 'transform', `translate3d(0,${(p * travel - slabH).toFixed(2)}px,0)`);
+    text($('slabT'), SLABS[L[3]]);
+  }
+}
+const SLABS = {3: 'Level 3 · 58 ft', 4: 'Level 5 · 88 ft', 5: 'Level 6 · 105 ft', 6: 'Level 9 · 147 ft', 7: 'Roof · 177 ft'};
+/* point (u,v) of still k -> screen px */
+const project = (k, u, v) => { const s = view[k]; return [W / 2 + (u - .5) * s.iw * s.sc + s.x, H / 2 + (v - .5) * s.ih * s.sc + s.y + s.lift]; };
+
+/* ---------------------------------------------------------------- height above ground, in ft, from the height study */
+const FLOORS = [[0,'G'],[16,'01'],[40,'02'],[58,'03'],[73,'04'],[88,'05'],[105,'06'],[119,'07'],[133,'08'],[147,'09'],[162,'10'],[177,'R']];
+const ALT = [[0,0],[3.3,0],[3.8,16],[4.9,16],[5.7,58],[6.7,58],[7.5,88],[8.5,88],[9.3,105],[9.4,105],[10.1,133],[10.2,133],[11,147],[11.9,147],[12.7,177],[15,177]];
+function altitude(t) {
+  let i = 0; while (i < ALT.length - 2 && t >= ALT[i + 1][0]) i++;
+  const [a, x] = ALT[i], [b, y] = ALT[i + 1];
+  return lerp(x, y, ease(clamp((t - a) / (b - a))));
+}
+/* caption for each stop */
+const COPY = [
+  ['', ''],
+  ['The arrival', 'A bronze canopy over the drop-off, a reflecting pool, and separate ways in for business and home.'],
+  ['Training hall', '300 seats in three blocks of twenty rows, under 18 to 20 ft of clear height.'],
+  ['Execution office', '80 workstations in two open wings, with a planted team terrace at the front.'],
+  ['Wellness garden', 'A 3,952 sq ft gym, recovery rooms and an open-air cafeteria on the building’s main sky garden.'],
+  ['Three-bedroom homes', 'Two to a level, six in all, each planned for 3,800 to 4,200 sq ft of carpet area.'],
+  ['Double-height living', 'A 52 × 50 ft room in the duplex residence, open to the level above.'],
+  ['Padel and sky garden', 'Two 20 × 10 m courts, two planted lounges and a 152 m route around the edge.'],
+  ['', '']
+];
+const sceneAt = t => t < 1.95 ? 0 : t < 3.5 ? 1 : t < 5.3 ? 2 : t < 7.1 ? 3 : t < 8.9 ? 4 : t < 10.6 ? 5 : t < 12.3 ? 6 : t < 13.6 ? 7 : 8;
+
+function roll(slot, val, dir) {
+  if (!changed(slot, 'roll', val)) return;
+  const old = [...slot.children].filter(s => !s.dataset.out), sp = document.createElement('span');
+  sp.textContent = val;
+  if (old.length) {
+    sp.style.transform = `translateY(${dir * 100}%)`; sp.style.opacity = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (!sp.dataset.out) { sp.style.transform = 'none'; sp.style.opacity = 1; } }));
+  }
+  slot.append(sp);
+  for (const o of old) {
+    o.dataset.out = 1; o.style.transform = `translateY(${-dir * 100}%)`; o.style.opacity = 0;
+    setTimeout(() => o.remove(), 320);
+  }
+}
+
+/* ---------------------------------------------------------------- ui */
+const ui = {};
+for (const id of ['hero','explore','rail','dot','alt','counter','cWord','cNum','cap','capH','capP','finale','shade2','shade3']) ui[id] = $(id);
+const stops = [...document.querySelectorAll('.rail button')], links = [...document.querySelectorAll('[data-scene]')];
+let introAt = 0, lastAlt = 0, capK = 0;
+function drawUI(t, dir) {
+  const hk = clamp((t - .9) / .5), gone = hk > .5;
+  css(ui.hero, 'opacity', (1 - hk).toFixed(3));
+  css(ui.hero, 'filter', hk ? `blur(${(8 * hk).toFixed(2)}px)` : 'none');
+  css(ui.hero, 'transform', `translateY(${(-30 * hk).toFixed(2)}px)`);
+  css(ui.hero, 'visibility', hk >= 1 ? 'hidden' : 'visible');
+  inert(ui.hero, gone);
+
+  /* level counter */
+  const ft = altitude(t), k = sceneAt(t), riding = t < 13.6;
+  let lv = 'G'; for (const [f, n] of FLOORS) if (ft >= f - 1) lv = n;
+  cls(ui.counter, 'show', t >= 1.7 && riding);
+  const plain = lv === 'G' ? 'Ground' : lv === 'R' ? 'Roof' : 'Level';
+  text(ui.cWord, plain);
+  css(ui.cNum, 'display', plain === 'Level' ? '' : 'none');
+  if (plain === 'Level') roll(ui.cNum, lv, ft >= lastAlt ? 1 : -1);
+  lastAlt = ft;
+
+  /* caption, swapped while it is hidden during a lift */
+  const moving = LIFTS.some(l => t > l[0] + .12 && t < l[1] - .12) || (t > 3.35 && t < 3.7);
+  if (capK !== k && COPY[k][0]) { capK = k; text(ui.capH, COPY[k][0]); text(ui.capP, COPY[k][1]); }
+  cls(ui.cap, 'show', t >= 1.95 && riding && !moving);
+  css(ui.shade2, 'opacity', clamp((t - 1.6) / .4) * clamp((13.8 - t) / .3) + '');
+
+  /* section rail */
+  css(ui.dot, 'bottom', (ft / 177 * 100).toFixed(2) + '%');
+  text(ui.alt, Math.round(ft) + ' ft');
+  const at = k === 8 ? 7 : k;
+  stops.forEach((b, i) => { if (changed(b, 'cur', i + 1 === at)) i + 1 === at ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+  links.forEach(a => cls(a, 'on', a.dataset.scene.split(' ').includes(String(k))));
+
+  for (const g of tags) {
+    const on = t >= g.a && t < g.b && view[g.k].o > .4;
+    if (view[g.k].o > .001) {
+      const [x, y] = project(g.k, g.u, g.v), inside = x > 0 && x < W;
+      css(g.el, 'left', clamp(x, g.w / 2 + 8, W - g.w / 2 - 8).toFixed(1) + 'px');
+      css(g.el, 'top', y.toFixed(1) + 'px');
+      cls(g.el, 'show', on && inside);
+    } else cls(g.el, 'show', false);
+  }
+
+  const fin = t >= 13.8;
+  cls(ui.rail, 'off', fin); inert(ui.rail, fin);
+  css(ui.shade3, 'opacity', clamp((t - 13.6) / .4) + '');
+  cls(ui.finale, 'fin-on', fin); inert(ui.finale, !fin);
+}
+
+/* ---------------------------------------------------------------- loop */
+let cur = 0, dir = 1, last = 0;
+const root = document.documentElement;
+const range = () => (root.scrollHeight - innerHeight) * .97;
+const readTarget = () => { const m = range(); return m > 0 ? clamp(scrollY / m * T_END, 0, T_END) : 0; };
+const ride = t => { closeMenu(); scrollTo({top: range() * t / T_END, behavior: 'auto'}); };
+function tick(now) {
+  const target = readTarget(), k = 1 - (1 - .085) ** (Math.min(100, now - last) / (1000 / 60)); last = now;
+  const prev = cur;
+  if (REDUCED || !introAt || Math.abs(target - cur) < .0005) cur = target; else cur += (target - cur) * k;
+  if (cur !== prev) dir = cur > prev ? 1 : -1;
+  drawLayers(cur); drawUI(cur, dir);
+  requestAnimationFrame(tick);
+}
+
+/* ---------------------------------------------------------------- menu + floor plans */
+const menu = $('menu'), burger = $('burger'), dlg = $('plans');
+function closeMenu() { menu.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }
+burger.addEventListener('click', () => burger.setAttribute('aria-expanded', String(menu.classList.toggle('open'))));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-ride]'), p = e.target.closest('[data-plans]');
+  if (r) { e.preventDefault(); ride(SCENES[+r.dataset.ride].stop); }
+  else if (p) { closeMenu(); showPlan([0,0,1,3,5,6,7,8,0][sceneAt(cur)]); dlg.showModal(); tabs.find(b => b.tabIndex === 0).focus(); }
+  else if (e.target === dlg || e.target.closest('#plansX')) dlg.close();
+  else if (!e.target.closest('#menu,#burger')) closeMenu();
+});
+const tabs = [...document.querySelectorAll('.lv')], sheets = [...document.querySelectorAll('.sheet')];
+function showPlan(i, focus) {
+  tabs.forEach((b, j) => { b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1; });
+  sheets.forEach((s, j) => { s.hidden = i !== j; });
+  if (focus) tabs[i].focus();
+  tabs[i].scrollIntoView({block: 'nearest', inline: 'center'});
+}
+tabs.forEach((b, i) => {
+  b.addEventListener('click', () => showPlan(i));
+  b.addEventListener('keydown', e => {
+    const d = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1}[e.key];
+    if (d) { e.preventDefault(); showPlan((i + d + tabs.length) % tabs.length, true); }
+  });
+});
+/* a room and its line in the list light up together */
+for (const s of sheets) for (const type of ['pointerover', 'pointerout']) s.addEventListener(type, e => {
+  const r = e.target.closest('[data-r]');
+  if (r) s.querySelectorAll(`[data-r="${r.dataset.r}"]`).forEach(x => x.classList.toggle('hot', type === 'pointerover'));
+});
+
+/* ---------------------------------------------------------------- entrance */
+function intro() {
+  if (introAt) return;
+  introAt = performance.now();
+  document.body.classList.add('ready');
+  if (REDUCED) return;
+  const rise = (el, delay, y) => el.animate(
+    [{opacity: 0, transform: `translateY(${y}px)`, ...(y > 20 && {filter: 'blur(10px)'})}, {opacity: 1, transform: 'none', ...(y > 20 && {filter: 'blur(0px)'})}],
+    {duration: 1000, delay, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'});
+  rise(document.querySelector('.util'), 0, -14);
+  rise(document.querySelector('nav.main'), 50, -14);
+  rise($('heroIn'), 180, 28);
+  rise(ui.rail, 350, 0);
+}
+addEventListener('resize', layout);
+document.fonts.ready.then(measureTags);
+layout();
+requestAnimationFrame(tick);
+imgs[0].decode().then(intro, () => {});
+setTimeout(intro, 4000);
+})();
+</script>
+</body>
+</html>
